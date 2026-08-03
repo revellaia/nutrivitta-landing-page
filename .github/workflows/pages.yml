@@ -71,7 +71,7 @@ jobs:
         run: |
           mkdir -p lighthouse-results
           lighthouse https://revellaia.github.io/nutrivitta-landing-page/ \
-            --preset=mobile \
+            --form-factor=mobile \
             --output=json \
             --output-path=./lighthouse-results/mobile.json \
             --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage"

@@ -7,6 +7,7 @@
   const mobileMenu = document.querySelector('[data-mobile-menu]');
   const menuToggle = document.querySelector('[data-menu-toggle]');
   const siteHeader = document.querySelector('.site-header');
+  const backToTop = document.querySelector('[data-back-to-top]');
 
   const money = (value) => new Intl.NumberFormat('pt-BR', {
     style: 'currency', currency: 'BRL', minimumFractionDigits: 2,
@@ -127,6 +128,11 @@
   updateHeader();
   window.addEventListener('scroll', updateHeader, { passive: true });
 
+  const updateBackToTop = () => backToTop?.classList.toggle('is-visible', window.scrollY > 640);
+  updateBackToTop();
+  window.addEventListener('scroll', updateBackToTop, { passive: true });
+  backToTop?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+
   const revealObserver = 'IntersectionObserver' in window
     ? new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
@@ -148,12 +154,14 @@
   const motionStageFrame = document.querySelector('.motion-stage__frame');
   const motionVideo = document.querySelector('[data-motion-video]');
   const motionCaption = document.querySelector('[data-motion-caption]');
+  const motionSoundToggle = document.querySelector('[data-motion-sound]');
   const motionThumbs = [...document.querySelectorAll('[data-video-index]')];
   const motionPrevious = document.querySelector('[data-motion-prev]');
   const motionNext = document.querySelector('[data-motion-next]');
   let activeMotionIndex = 0;
   let touchStart = null;
   let motionInView = false;
+  let motionSoundEnabled = false;
   const motionVideoProfiles = [
     { fit: 'cover', position: '50% 50%' },
     { fit: 'cover', position: '50% 48%' },
@@ -187,6 +195,12 @@
     motionVideo.play().catch(() => {});
   }
 
+  function updateMotionSoundButton() {
+    if (!motionSoundToggle) return;
+    motionSoundToggle.setAttribute('aria-pressed', String(motionSoundEnabled));
+    motionSoundToggle.setAttribute('aria-label', motionSoundEnabled ? 'Desativar som do vídeo' : 'Ativar som do vídeo');
+  }
+
   function loadActiveMotionVideo({ autoplay = true } = {}) {
     if (!motionVideo || !motionThumbs.length || !motionInView) return;
     const source = motionThumbs[activeMotionIndex].dataset.videoSrc;
@@ -196,6 +210,7 @@
     }
 
     motionVideo.pause();
+    motionVideo.muted = !motionSoundEnabled;
     motionVideo.removeAttribute('src');
     motionVideo.load();
     motionVideo.classList.add('is-transitioning');
@@ -215,6 +230,13 @@
   motionVideo?.addEventListener('loadeddata', () => {
     motionVideo.classList.remove('is-transitioning');
     playMotionVideo();
+  });
+
+  motionSoundToggle?.addEventListener('click', () => {
+    motionSoundEnabled = !motionSoundEnabled;
+    if (motionVideo) motionVideo.muted = !motionSoundEnabled;
+    updateMotionSoundButton();
+    if (motionSoundEnabled) playMotionVideo();
   });
 
   motionThumbs.forEach((thumb) => {
@@ -266,6 +288,64 @@
     loadActiveMotionVideo();
   }
   setMotionSelection(0);
+  updateMotionSoundButton();
+
+  const photoCarousel = document.querySelector('[data-photo-carousel]');
+  const photoImage = photoCarousel?.querySelector('[data-photo-image]');
+  const photoSource = photoCarousel?.querySelector('[data-photo-source]');
+  const photoCount = photoCarousel?.querySelector('[data-photo-count]');
+  const photoTag = photoCarousel?.querySelector('[data-photo-tag]');
+  const photoDots = [...(photoCarousel?.querySelectorAll('[data-photo-index]') || [])];
+  const photoPrevious = photoCarousel?.querySelector('[data-photo-prev]');
+  const photoNext = photoCarousel?.querySelector('[data-photo-next]');
+  let activePhotoIndex = 0;
+  let photoTouchStart = null;
+
+  function selectPhoto(index) {
+    if (!photoImage || !photoDots.length) return;
+    activePhotoIndex = (index + photoDots.length) % photoDots.length;
+    const activeDot = photoDots[activePhotoIndex];
+    const source = activeDot.dataset.photoSrc;
+    const fallback = activeDot.dataset.photoFallback || source;
+    photoCarousel.classList.add('is-changing');
+    if (photoSource) {
+      if (/\.webp$/i.test(source)) photoSource.srcset = source;
+      else photoSource.removeAttribute('srcset');
+    }
+    photoImage.src = fallback;
+    photoImage.alt = activeDot.dataset.photoAlt || 'Fotografia Nutrivitta';
+    if (photoTag) photoTag.textContent = activeDot.dataset.photoTag || '';
+    if (photoCount) photoCount.textContent = `${String(activePhotoIndex + 1).padStart(2, '0')} / ${String(photoDots.length).padStart(2, '0')}`;
+    photoDots.forEach((dot, dotIndex) => {
+      const selected = dotIndex === activePhotoIndex;
+      dot.classList.toggle('is-active', selected);
+      dot.setAttribute('aria-selected', String(selected));
+      dot.tabIndex = selected ? 0 : -1;
+    });
+    photoImage.addEventListener('load', () => photoCarousel.classList.remove('is-changing'), { once: true });
+  }
+
+  photoDots.forEach((dot) => dot.addEventListener('click', () => selectPhoto(Number(dot.dataset.photoIndex))));
+  photoPrevious?.addEventListener('click', () => selectPhoto(activePhotoIndex - 1));
+  photoNext?.addEventListener('click', () => selectPhoto(activePhotoIndex + 1));
+  photoCarousel?.addEventListener('keydown', (event) => {
+    if (event.target !== photoCarousel) return;
+    if (event.key === 'ArrowLeft') { event.preventDefault(); selectPhoto(activePhotoIndex - 1); }
+    if (event.key === 'ArrowRight') { event.preventDefault(); selectPhoto(activePhotoIndex + 1); }
+  });
+  photoCarousel?.querySelector('.photo-carousel__frame')?.addEventListener('touchstart', (event) => {
+    const touch = event.changedTouches[0];
+    photoTouchStart = touch ? { x: touch.clientX, y: touch.clientY } : null;
+  }, { passive: true });
+  photoCarousel?.querySelector('.photo-carousel__frame')?.addEventListener('touchend', (event) => {
+    if (!photoTouchStart) return;
+    const touch = event.changedTouches[0];
+    const deltaX = (touch?.clientX ?? photoTouchStart.x) - photoTouchStart.x;
+    const deltaY = (touch?.clientY ?? photoTouchStart.y) - photoTouchStart.y;
+    if (Math.abs(deltaX) > 42 && Math.abs(deltaX) > Math.abs(deltaY)) selectPhoto(activePhotoIndex + (deltaX < 0 ? 1 : -1));
+    photoTouchStart = null;
+  }, { passive: true });
+  selectPhoto(0);
 
   document.querySelector('[data-year]').textContent = new Date().getFullYear();
 })();

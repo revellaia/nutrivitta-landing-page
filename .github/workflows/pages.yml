@@ -59,3 +59,42 @@ jobs:
       - name: Publicar
         id: deployment
         uses: actions/deploy-pages@v4
+
+  lighthouse:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Instalar Lighthouse
+        run: npm install --global lighthouse@12.8.2
+      - name: Auditar mobile
+        run: |
+          mkdir -p lighthouse-results
+          lighthouse https://revellaia.github.io/nutrivitta-landing-page/ \
+            --preset=mobile \
+            --output=json \
+            --output-path=./lighthouse-results/mobile.json \
+            --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage"
+      - name: Auditar desktop
+        run: |
+          lighthouse https://revellaia.github.io/nutrivitta-landing-page/ \
+            --preset=desktop \
+            --output=json \
+            --output-path=./lighthouse-results/desktop.json \
+            --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage"
+      - name: Registrar scores reais
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          for (const mode of ['mobile', 'desktop']) {
+            const report = JSON.parse(fs.readFileSync(`lighthouse-results/${mode}.json`, 'utf8'));
+            const score = (key) => Math.round((report.categories[key]?.score ?? 0) * 100);
+            console.log(`${mode}: Performance ${score('performance')} | Accessibility ${score('accessibility')} | Best Practices ${score('best-practices')} | SEO ${score('seo')}`);
+          }
+          NODE
+      - name: Armazenar relatórios Lighthouse
+        uses: actions/upload-artifact@v4
+        with:
+          name: nutrivitta-lighthouse-m3-2
+          path: lighthouse-results
+          retention-days: 14

@@ -40,6 +40,8 @@ jobs:
     steps:
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - name: Montar artifact público
         uses: actions/upload-pages-artifact@v3
         with:

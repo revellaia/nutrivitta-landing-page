@@ -22,6 +22,8 @@ jobs:
         uses: actions/checkout@v4
       - name: Validar workspace público
         run: node scripts/qa-public.cjs
+      - name: Validar performance e UX M3.3
+        run: node scripts/qa-m3-3.cjs
       - name: Montar somente o runtime público
         run: |
           rm -rf _site
@@ -95,6 +97,6 @@ jobs:
       - name: Armazenar relatórios Lighthouse
         uses: actions/upload-artifact@v4
         with:
-          name: nutrivitta-lighthouse-m3-2
+          name: nutrivitta-lighthouse-m3-3
           path: lighthouse-results
           retention-days: 14

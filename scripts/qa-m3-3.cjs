@@ -28,6 +28,10 @@ if (!/imagesrcset="assets\/hero-food-900\.webp 900w, assets\/hero-food-1200\.web
 if (!/<picture class="hero__picture">[\s\S]*?type="image\/webp"[\s\S]*?hero-food\.png/.test(html)) {
   fail('hero sem picture WebP com fallback PNG.');
 }
+if (!html.includes('Role para descobrir a Nutrivitta')) fail('assinatura de scroll M3.3 ausente.');
+if (!html.includes('aria-label="Role para descobrir a Nutrivitta"')) fail('assinatura de scroll sem aria-label em PT-BR.');
+if (/Role para entrar|Role para descer|\bExplorar\b/i.test(html)) fail('microcopy genérica de scroll ainda existe.');
+if (!html.includes('Descubra a Nutrivitta') || !css.includes('@media (max-width: 350px)')) fail('redução responsiva autorizada da assinatura de scroll ausente.');
 
 ['experience-prep', 'menu-variety', 'meal-prep', 'review-lifestyle', 'cta-food'].forEach((stem) => {
   const fallback = stem === 'cta-food' ? 'cta-food-branded.png' : `${stem}.png`;
@@ -68,4 +72,4 @@ if (!/data-whatsapp-context="final"[\s\S]*?wa\.me\/5563991027116/.test(html)) fa
 if (!/<meta name="robots" content="noindex, nofollow">/i.test(html)) fail('noindex/nofollow não pode regredir no staging.');
 if (/<link[^>]+rel="canonical"/i.test(html)) fail('canonical não autorizado foi introduzido no staging.');
 
-console.log(`M3.3 performance QA PASS — ${optimizedAssets.length} assets otimizados, hero responsivo, 1 player, 6 vídeos sob demanda.`);
+console.log(`M3.3 performance QA PASS — ${optimizedAssets.length} assets otimizados, assinatura editorial, hero responsivo, 1 player, 6 vídeos sob demanda.`);

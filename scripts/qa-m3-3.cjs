@@ -28,10 +28,13 @@ if (!/imagesrcset="assets\/hero-food-900\.webp 900w, assets\/hero-food-1200\.web
 if (!/<picture class="hero__picture">[\s\S]*?type="image\/webp"[\s\S]*?hero-food\.png/.test(html)) {
   fail('hero sem picture WebP com fallback PNG.');
 }
-if (!html.includes('Role para descobrir a Nutrivitta')) fail('assinatura de scroll M3.3 ausente.');
-if (!html.includes('aria-label="Role para descobrir a Nutrivitta"')) fail('assinatura de scroll sem aria-label em PT-BR.');
+if (!html.includes('Role para descobrir a Nutrivitta')) fail('SIGN-01: assinatura de scroll M3.3 ausente.');
+if (!html.includes('aria-label="Role para descobrir a Nutrivitta"')) fail('SIGN-05: assinatura de scroll sem aria-label em PT-BR.');
 if (/Role para entrar|Role para descer|\bExplorar\b/i.test(html)) fail('microcopy genérica de scroll ainda existe.');
 if (!html.includes('Descubra a Nutrivitta') || !css.includes('@media (max-width: 350px)')) fail('redução responsiva autorizada da assinatura de scroll ausente.');
+if (!/<a class="hero__scroll-signature"[^>]+href="#cardapio"/.test(html) || /<a class="button[^>]*hero__scroll-signature/.test(html)) fail('SIGN-01/SIGN-03: assinatura ainda tem estrutura de botão ou perdeu a âncora.');
+if (!css.includes('.hero__scroll-signature::before') || !css.includes('background: transparent') || !css.includes('@keyframes hero-scroll-cue')) fail('SIGN-01/SIGN-05: tratamento editorial linear/animação ausente.');
+if (!/<a class="button button--forest contextual-whatsapp"[^>]*data-whatsapp-context="hero"/.test(html) || !/<a class="button button--quiet" href="#cardapio">Ver cardápio/.test(html)) fail('SIGN-03: CTAs comerciais da Hero não foram preservados.');
 
 ['experience-prep', 'menu-variety', 'meal-prep', 'review-lifestyle', 'cta-food'].forEach((stem) => {
   const fallback = stem === 'cta-food' ? 'cta-food-branded.png' : `${stem}.png`;

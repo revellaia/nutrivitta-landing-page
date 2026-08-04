@@ -29,12 +29,12 @@ if (!/<picture class="hero__picture">[\s\S]*?type="image\/webp"[\s\S]*?hero-food
   fail('hero sem picture WebP com fallback PNG.');
 }
 if (!html.includes('Role para saborear')) fail('SIGN-01: assinatura de scroll M3.3 ausente.');
-if (!html.includes('aria-label="Role para saborear"')) fail('SIGN-05: assinatura de scroll sem aria-label em PT-BR.');
+if (!/<div class="hero__scroll-signature" aria-hidden="true">/.test(html)) fail('SIGN-05: assinatura de scroll deve ser não interativa e decorativa.');
 if (/Role para descobrir a Nutrivitta|Descubra a Nutrivitta/i.test(html)) fail('microcopy anterior de descoberta ainda existe.');
 if (/Role para entrar|Role para descer|\bExplorar\b/i.test(html)) fail('microcopy genérica de scroll ainda existe.');
 if (!css.includes('.hero__scroll-signature') || !css.includes('@media (max-width: 580px)')) fail('tratamento responsivo da assinatura de scroll ausente.');
-if (!/<a class="hero__scroll-signature"[^>]+href="#cardapio"/.test(html) || /<a class="button[^>]*hero__scroll-signature/.test(html)) fail('SIGN-01/SIGN-03: assinatura ainda tem estrutura de botão ou perdeu a âncora.');
-if (!css.includes('.hero__scroll-signature::before') || !css.includes('background: transparent') || !css.includes('@keyframes hero-scroll-cue')) fail('SIGN-01/SIGN-05: tratamento editorial linear/animação ausente.');
+if (/<a[^>]*hero__scroll-signature|href="#cardapio"[^>]*hero__scroll-signature/.test(html)) fail('SIGN-01/SIGN-03: assinatura não pode ser clicável.');
+if (!css.includes('.hero__scroll-signature::before') || !css.includes('pointer-events: none') || !css.includes('@keyframes hero-scroll-cue') || !css.includes('@keyframes hero-scroll-arrow')) fail('SIGN-01/SIGN-05: tratamento editorial não interativo/animação ausente.');
 if (!/<a class="button button--forest contextual-whatsapp"[^>]*data-whatsapp-context="hero"/.test(html) || !/<a class="button button--quiet" href="#cardapio">Ver cardápio/.test(html)) fail('SIGN-03: CTAs comerciais da Hero não foram preservados.');
 
 ['experience-prep', 'menu-variety', 'meal-prep', 'review-lifestyle', 'cta-food'].forEach((stem) => {
